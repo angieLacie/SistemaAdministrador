@@ -116,7 +116,8 @@ export const accesosPerfilApi = {
   actualizarPermisos:(payload)        => httpSeguridad.put("/api/AccesosPerfil", payload),
   quitar:            (opcion, modulo, funcion, perfil) =>
     httpSeguridad.del(`/api/AccesosPerfil?opcion=${opcion}&modulo=${modulo}&funcion=${funcion}&perfil=${perfil}`),
-  misAccesos: (perfilId, sistema) => 
+  copiar:            (payload)        => httpSeguridad.post("/api/AccesosPerfil/copiar", payload),
+  misAccesos: (perfilId, sistema) =>
     httpSeguridad.get(`/api/AccesosPerfil/accesos/${perfilId}${sistema ? `?sistema=${sistema}` : ''}`),
 };
 

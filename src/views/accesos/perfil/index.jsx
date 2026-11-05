@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Row, Col, Form, Spinner, Badge, Button } from 'react-bootstrap';
+import { Row, Col, Form, Spinner, Badge, Button, Modal } from 'react-bootstrap';
 import { toast } from 'react-toastify';
-import { FaChevronDown, FaChevronRight, FaShield, FaCheck, FaXmark } from 'react-icons/fa6';
+import { FaChevronDown, FaChevronRight, FaShield, FaCheck, FaXmark, FaCopy } from 'react-icons/fa6';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { accesosPerfilService, perfilesService, sistemasService } from '@/services/seguridad.service';
@@ -125,10 +125,10 @@ const toggleAsignado = async () => {
         {asignado && (
           <div className="d-flex gap-1 flex-wrap">
             {PERMISOS.map(p => (
-              funcion[`${p.key}O`] ? (
+              funcion[`${p.key}o`] ? (
                 <PermisoBtn key={p.key}
                   activo={!!acceso?.[p.key]}
-                  disponible={!!funcion[`${p.key}O`]}
+                  disponible={!!funcion[`${p.key}o`]}
                   titulo={p.title}
                   onClick={() => togglePermiso(p.key)}
                 />
@@ -222,7 +222,80 @@ const ModuloSection = ({ modulo, perfilId, onUpdate }) => {
     </div>
   );
 };
- 
+const CopiarPermisosModal = ({ show, onHide, perfiles, sistemas, perfilDestino, sistemaInicial, onCopiado }) => {
+  const [origen, setOrigen] = useState('');
+  const [sistema, setSistema] = useState('');
+  const [reemplazar, setReemplazar] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (show) { setOrigen(''); setSistema(sistemaInicial || ''); setReemplazar(false); }
+  }, [show, sistemaInicial]);
+
+  const handleCopiar = async () => {
+    if (!origen) { toast.warning('Selecciona el perfil origen'); return; }
+    try {
+      setSaving(true);
+      const res = await accesosPerfilService.copiar({
+        perfilOrigen: parseInt(origen),
+        perfilDestino: perfilDestino.perfilId,
+        sistema: sistema || null,
+        reemplazar,
+      });
+      toast.success(res?.mensaje || 'Permisos copiados');
+      onCopiado();
+      onHide();
+    } catch (err) { toast.error(err.message); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <Modal show={show} onHide={onHide} centered>
+      <Modal.Header closeButton>
+        <Modal.Title style={{ fontSize: 16 }}>Copiar permisos a {perfilDestino?.descripcion}</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <Form.Group className="mb-3">
+          <Form.Label className="fw-semibold small">Copiar desde el perfil</Form.Label>
+          <Form.Select value={origen} onChange={e => setOrigen(e.target.value)}>
+            <option value="">Seleccionar perfil...</option>
+            {perfiles
+              .filter(p => p.perfilId !== perfilDestino?.perfilId)
+              .map(p => <option key={p.perfilId} value={p.perfilId}>{p.descripcion} (ID: {p.perfilId})</option>)}
+          </Form.Select>
+        </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label className="fw-semibold small">Sistema</Form.Label>
+          <Form.Select value={sistema} onChange={e => setSistema(e.target.value)}>
+            <option value="">Todos los sistemas</option>
+            {sistemas.map(s => <option key={s.sistemaId} value={s.sistemaId}>{s.nombre}</option>)}
+          </Form.Select>
+        </Form.Group>
+        <Form.Group>
+          <Form.Check type="radio" id="modo-combinar" name="modo-copia"
+            label="Combinar: agrega y actualiza permisos, conserva los que ya tiene"
+            checked={!reemplazar} onChange={() => setReemplazar(false)} />
+          <Form.Check type="radio" id="modo-reemplazar" name="modo-copia"
+            label="Reemplazar: deja el perfil exactamente igual al origen"
+            checked={reemplazar} onChange={() => setReemplazar(true)} />
+          {reemplazar && (
+            <div className="text-danger small mt-2">
+              Se quitarán los accesos de {perfilDestino?.descripcion} que el perfil origen no tenga
+              {sistema ? ' en el sistema seleccionado' : ''}.
+            </div>
+          )}
+        </Form.Group>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="outline-secondary" onClick={onHide} disabled={saving}>Cancelar</Button>
+        <Button variant="primary" onClick={handleCopiar} disabled={saving || !origen}>
+          {saving ? <Spinner size="sm" animation="border" /> : <><FaCopy className="me-1" /> Copiar</>}
+        </Button>
+      </Modal.Footer>
+    </Modal>
+  );
+};
+
 const AccesosPerfil = () => {
 const [perfiles, setPerfiles]             = useState([]);
 const [perfilSeleccionado, setPerfilSeleccionado] = useState('');
@@ -231,6 +304,7 @@ const [loading, setLoading]               = useState(false);
 const [searchPerfil, setSearchPerfil] = useState('');
 const [filterSistema, setFilterSistema] = useState('');
 const [sistemas, setSistemas] = useState([]);
+const [showCopiar, setShowCopiar] = useState(false);
 
   
 useEffect(() => {
@@ -330,10 +404,23 @@ Promise.all([
                 <Badge bg="light" text="dark" style={{ border: '1px solid #bfdbfe', color: '#6b7280', fontSize: 10 }}>
                 ID: {perfilActual.perfilId}
                 </Badge>
+                <Button size="sm" variant="outline-primary" className="ms-2" onClick={() => setShowCopiar(true)}>
+                  <FaCopy className="me-1" /> Copiar permisos de otro perfil
+                </Button>
               </div>
             </Col>
           )}
         </Row>
+
+        <CopiarPermisosModal
+          show={showCopiar}
+          onHide={() => setShowCopiar(false)}
+          perfiles={perfiles}
+          sistemas={sistemas}
+          perfilDestino={perfilActual}
+          sistemaInicial={filterSistema}
+          onCopiado={() => cargarAccesos(perfilSeleccionado)}
+        />
 
         {loading ? (
           <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>

@@ -88,6 +88,7 @@ export const accesosPerfilService = {
     await accesosPerfilApi.quitar(opcion, modulo, funcion, perfil),
    listar: async (estado) => await sistemasApi.listar(estado),
    misAccesos: async (perfilId) => await accesosPerfilApi.misAccesos(perfilId),
+   copiar: async (payload) => await accesosPerfilApi.copiar(payload),
 };
 
 
