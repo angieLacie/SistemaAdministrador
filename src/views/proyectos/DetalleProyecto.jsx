@@ -6,6 +6,7 @@ import { FaArrowLeft, FaPlus, FaPen, FaTrash, FaChevronDown, FaChevronRight } fr
 import { useForm } from 'react-hook-form';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
+import { usePermisos } from '@/hooks/usePermisos';
 import {
   proyectosService,
   proyectoOCProveedorService,
@@ -98,6 +99,7 @@ const btnGreenSm = {
 
 // ── OC Proveedor Card ─────────────────────────────────
 const OCProveedorCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const [expanded, setExpanded] = useState(false);
   return (
     <div className="card border-0 shadow-sm mb-3">
@@ -110,8 +112,8 @@ const OCProveedorCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHE
           <Badge bg="light" text="dark" style={{ fontSize: 10, border: '1px solid #bfdbfe' }}>{oc.oscsc ?? 'Sin OS'}</Badge>
         </div>
         <div className="d-flex gap-1" onClick={e => e.stopPropagation()}>
-          <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
-          <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>
+          {puedeEditar && <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
+          {puedeEliminar && <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>}
         </div>
       </div>
       {expanded && (
@@ -128,7 +130,7 @@ const OCProveedorCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHE
           </Row>
           <div className="d-flex align-items-center justify-content-between mb-2">
             <span className="text-muted fw-semibold" style={{ fontSize: 11, textTransform: 'uppercase' }}>HES Proveedor ({oc.hes?.length ?? 0})</span>
-            <button onClick={() => onAddHES(oc.id)} {...btnBlueSm}><FaPlus size={9} /> Agregar HES</button>
+            {puedeCrear && <button onClick={() => onAddHES(oc.id)} {...btnBlueSm}><FaPlus size={9} /> Agregar HES</button>}
           </div>
           {oc.hes?.length > 0 ? (
             <table className="table table-sm" style={{ fontSize: 12 }}>
@@ -141,8 +143,8 @@ const OCProveedorCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHE
                     <td><Badge bg={h.estado === 'A' ? 'success' : 'secondary'} style={{ fontSize: 9 }}>{h.estado === 'A' ? 'Activo' : 'Inactivo'}</Badge></td>
                     <td>
                       <div className="d-flex gap-1">
-                        <button onClick={() => onEditHES(h, oc.id, 'proveedor')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>
-                        <button onClick={() => onDeleteHES(h.id, 'proveedor')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>
+                        {puedeEditar && <button onClick={() => onEditHES(h, oc.id, 'proveedor')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>}
+                        {puedeEliminar && <button onClick={() => onDeleteHES(h.id, 'proveedor')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>}
                       </div>
                     </td>
                   </tr>
@@ -158,6 +160,7 @@ const OCProveedorCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHE
 
 // ── OC Cliente Card ───────────────────────────────────
 const OCClienteCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const [expanded, setExpanded] = useState(false);
   return (
     <div className="card border-0 shadow-sm mb-3">
@@ -171,8 +174,8 @@ const OCClienteCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES 
           {oc.seRefactura && <Badge bg="success" style={{ fontSize: 9 }}>Refacturable</Badge>}
         </div>
         <div className="d-flex gap-1" onClick={e => e.stopPropagation()}>
-          <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
-          <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>
+          {puedeEditar && <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
+          {puedeEliminar && <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>}
         </div>
       </div>
       {expanded && (
@@ -186,7 +189,7 @@ const OCClienteCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES 
           </Row>
           <div className="d-flex align-items-center justify-content-between mb-2">
             <span className="text-muted fw-semibold" style={{ fontSize: 11, textTransform: 'uppercase' }}>HES Cliente ({oc.hes?.length ?? 0})</span>
-            <button onClick={() => onAddHES(oc.id)} {...btnGreenSm}><FaPlus size={9} /> Agregar HES</button>
+            {puedeCrear && <button onClick={() => onAddHES(oc.id)} {...btnGreenSm}><FaPlus size={9} /> Agregar HES</button>}
           </div>
           {oc.hes?.length > 0 ? (
             <table className="table table-sm" style={{ fontSize: 12 }}>
@@ -201,8 +204,8 @@ const OCClienteCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES 
                     <td><Badge bg={h.estado === 'A' ? 'success' : 'secondary'} style={{ fontSize: 9 }}>{h.estado === 'A' ? 'Activo' : 'Inactivo'}</Badge></td>
                     <td>
                       <div className="d-flex gap-1">
-                        <button onClick={() => onEditHES(h, oc.id, 'cliente')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>
-                        <button onClick={() => onDeleteHES(h.id, 'cliente')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>
+                        {puedeEditar && <button onClick={() => onEditHES(h, oc.id, 'cliente')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>}
+                        {puedeEliminar && <button onClick={() => onDeleteHES(h.id, 'cliente')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>}
                       </div>
                     </td>
                   </tr>
@@ -621,6 +624,7 @@ const ControlMensualModal = ({ show, onHide, item, codProy, onSuccess }) => {
 
 // ── Componente principal ──────────────────────────────
 const DetalleProyecto = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -805,9 +809,11 @@ const DetalleProyecto = () => {
                 <div className="card border-0 shadow-sm">
                   <div className="card-header py-2 d-flex align-items-center justify-content-between">
                     <span className="fw-semibold small">Cronograma</span>
+                    {puedeEditar && (
                     <button onClick={() => setModalCron(true)} {...btnBlueSm}>
                       <FaPen size={10} /> Editar
                     </button>
+                    )}
                   </div>
                   <div className="card-body">
                     {[
@@ -834,9 +840,11 @@ const DetalleProyecto = () => {
           {/* ── OC PROVEEDOR ── */}
           <Tab eventKey="ocprov" title={`OC Proveedor (${ocProveedores?.length ?? 0})`}>
             <div className="d-flex justify-content-end mb-3">
+              {puedeCrear && (
               <button onClick={() => setModalOCProv({ show: true, item: null })} {...btnBlueSm}>
                 <FaPlus size={11} /> Nueva OC Proveedor
               </button>
+              )}
             </div>
             {!ocProveedores?.length
               ? <p className="text-muted text-center py-4">Sin OC de proveedor registradas.</p>
@@ -855,9 +863,11 @@ const DetalleProyecto = () => {
           {/* ── OC CLIENTE ── */}
           <Tab eventKey="occli" title={`OC Cliente (${ocClientes?.length ?? 0})`}>
             <div className="d-flex justify-content-end mb-3">
+              {puedeCrear && (
               <button onClick={() => setModalOCCli({ show: true, item: null })} {...btnGreenSm}>
                 <FaPlus size={11} /> Nueva OC Cliente
               </button>
+              )}
             </div>
             {!ocClientes?.length
               ? <p className="text-muted text-center py-4">Sin OC de cliente registradas.</p>
@@ -880,9 +890,11 @@ const DetalleProyecto = () => {
                 <div className="card border-0 shadow-sm">
                   <div className="card-header py-2 d-flex align-items-center justify-content-between">
                     <span className="fw-semibold small">Horas totales</span>
+                    {puedeEditar && (
                     <button onClick={() => setModalHoras(true)} {...btnBlueSm}>
                       <FaPen size={10} /> Editar
                     </button>
+                    )}
                   </div>
                   <div className="card-body">
                     {[
@@ -903,9 +915,11 @@ const DetalleProyecto = () => {
                 <div className="card border-0 shadow-sm">
                   <div className="card-header py-2 d-flex align-items-center justify-content-between">
                     <span className="fw-semibold small">Horas TIC por mes</span>
+                    {puedeCrear && (
                     <button onClick={() => setModalHF({ show: true, item: null })} {...btnBlueSm}>
                       <FaPlus size={10} /> Agregar mes
                     </button>
+                    )}
                   </div>
                   <div className="card-body p-0">
                     {!horasFuncional?.length
@@ -923,7 +937,8 @@ const DetalleProyecto = () => {
                                 <td><strong>{h.horasTicMes ?? '—'}</strong></td>
                                 <td>
                                   <div className="d-flex gap-1">
-                                    <button onClick={() => setModalHF({ show: true, item: h })} title="Editar" {...btn30Edit}><FaPen size={9} /></button>
+                                    {puedeEditar && <button onClick={() => setModalHF({ show: true, item: h })} title="Editar" {...btn30Edit}><FaPen size={9} /></button>}
+                                    {puedeEliminar && (
                                     <button title="Eliminar" {...btn30Del}
                                       onClick={async () => {
                                         try { await proyectoHorasService.deleteHorasFuncional(h.id); toast.success('Registro eliminado'); await cargar(); }
@@ -931,6 +946,7 @@ const DetalleProyecto = () => {
                                       }}>
                                       <FaTrash size={9} />
                                     </button>
+                                    )}
                                   </div>
                                 </td>
                               </tr>
@@ -951,15 +967,17 @@ const DetalleProyecto = () => {
               <p className="mb-0 text-muted" style={{ fontSize: 12 }}>
                 Seguimiento del avance y estado del proyecto mes a mes.
               </p>
+              {puedeCrear && (
               <button onClick={() => setModalControl({ show: true, item: null })} {...btnBlueSm}>
                 <FaPlus size={10} /> Nuevo registro
               </button>
+              )}
             </div>
 
             {!controlMensual?.length ? (
               <div className="text-center py-5">
                 <p className="text-muted mb-1" style={{ fontSize: 13 }}>Sin registros de control mensual.</p>
-                <p className="text-muted" style={{ fontSize: 12 }}>Agrega el primer registro para comenzar el seguimiento.</p>
+                {puedeCrear && <p className="text-muted" style={{ fontSize: 12 }}>Agrega el primer registro para comenzar el seguimiento.</p>}
               </div>
             ) : (
               <div className="table-responsive">
@@ -1007,8 +1025,8 @@ const DetalleProyecto = () => {
                             </td>
                             <td>
                               <div className="d-flex gap-1">
-                                <button onClick={() => setModalControl({ show: true, item: c })} title="Editar" {...btn30Edit}><FaPen size={9} /></button>
-                                <button onClick={() => handleDeleteControl(c.id)} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>
+                                {puedeEditar && <button onClick={() => setModalControl({ show: true, item: c })} title="Editar" {...btn30Edit}><FaPen size={9} /></button>}
+                                {puedeEliminar && <button onClick={() => handleDeleteControl(c.id)} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>}
                               </div>
                             </td>
                           </tr>

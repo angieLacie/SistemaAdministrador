@@ -5,11 +5,13 @@ import { toast } from 'react-toastify';
 import * as XLSX from 'xlsx';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
+import { usePermisos } from '@/hooks/usePermisos';
 import { basePath } from '@/helpers';
 import { oficinasApi } from '@/api/licencia.api';
 import { empresasService } from '@/services/licencia.service';
 
 const ReportePagos = () => {
+  const { puedeReporte } = usePermisos();
   const [data, setData]         = useState([]);
   const [empresas, setEmpresas] = useState([]);
   const [loading, setLoading]   = useState(true);
@@ -309,12 +311,12 @@ const ReportePagos = () => {
                 </Col>
                 <Col className="d-flex justify-content-end gap-2">
                   <small className="text-muted d-flex align-items-center me-2">{filteredFilas.length} filas</small>
-                  <Button variant="outline-secondary" size="sm" onClick={exportCSV}>
+                  {puedeReporte && <Button variant="outline-secondary" size="sm" onClick={exportCSV}>
                     <FaFileCsv size={12} className="me-1"/> CSV
-                  </Button>
-                  <Button variant="outline-success" size="sm" onClick={exportExcel}>
+                  </Button>}
+                  {puedeReporte && <Button variant="outline-success" size="sm" onClick={exportExcel}>
                     <FaFileExport size={12} className="me-1"/> Excel
-                  </Button>
+                  </Button>}
                 </Col>
               </div>
 

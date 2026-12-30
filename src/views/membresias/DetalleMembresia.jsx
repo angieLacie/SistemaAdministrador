@@ -5,6 +5,7 @@ import { FaArrowLeft, FaPlus, FaPen, FaTrash } from 'react-icons/fa6';
 import { toast } from 'react-toastify';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
+import { usePermisos } from '@/hooks/usePermisos';
 import {
   membresiasService,
   membresiaOCService,
@@ -37,6 +38,7 @@ const labelStyle = { fontSize: 12, fontWeight: 600, marginBottom: 4 };
 const inputStyle = { fontSize: 13, borderRadius: 8, border: '1.5px solid #dde1e7', padding: '7px 10px' };
 
 const DetalleMembresia = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -351,9 +353,9 @@ const DetalleMembresia = () => {
             <span className="fw-semibold small text-uppercase" style={{ color: '#991b1b', letterSpacing: '.06em' }}>
               OC Proveedor — compra de membresía
             </span>
-            <button onClick={() => openOcModal(null)} {...btnRed}>
+            {puedeCrear && <button onClick={() => openOcModal(null)} {...btnRed}>
               <FaPlus size={10} /> Nueva OC
-            </button>
+            </button>}
           </div>
           <div className="card-body">
             {ocsProveedor.length === 0 ? (
@@ -365,8 +367,8 @@ const DetalleMembresia = () => {
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <small className="fw-semibold" style={{ color: '#991b1b' }}>OC Proveedor #{i + 1}</small>
                     <div className="d-flex gap-1">
-                      <button onClick={() => openOcModal(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
-                      <button onClick={() => deleteOc(oc.idMembresiaOC)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>
+                      {puedeEditar && <button onClick={() => openOcModal(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
+                      {puedeEliminar && <button onClick={() => deleteOc(oc.idMembresiaOC)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>}
                     </div>
                   </div>
                   <Row className="g-2 mb-3">
@@ -382,9 +384,9 @@ const DetalleMembresia = () => {
                   <div style={{ borderTop: '1px solid #fca5a5', paddingTop: 10 }}>
                     <div className="d-flex align-items-center justify-content-between mb-2">
                       <small className="fw-semibold text-uppercase" style={{ color: '#991b1b', fontSize: 10 }}>HES Proveedor</small>
-                      <button onClick={() => openHesModal(oc, null)} {...btnRed}>
+                      {puedeCrear && <button onClick={() => openHesModal(oc, null)} {...btnRed}>
                         <FaPlus size={10} /> Agregar HES
-                      </button>
+                      </button>}
                     </div>
                     {oc.hes?.length === 0 ? (
                       <p className="text-muted small">Sin HES registradas.</p>
@@ -403,8 +405,8 @@ const DetalleMembresia = () => {
                               <td className="text-muted">{h.fechaHes ?? '—'}</td>
                               <td>
                                 <div className="d-flex gap-1">
-                                  <button onClick={() => openHesModal(oc, h)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
-                                  <button onClick={() => deleteHes(h.idMembresiaHes)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>
+                                  {puedeEditar && <button onClick={() => openHesModal(oc, h)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
+                                  {puedeEliminar && <button onClick={() => deleteHes(h.idMembresiaHes)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>}
                                 </div>
                               </td>
                             </tr>
@@ -426,9 +428,9 @@ const DetalleMembresia = () => {
             <span className="fw-semibold small text-uppercase" style={{ color: '#374151', letterSpacing: '.06em' }}>
               OC Cliente — pago del cliente
             </span>
-            <button onClick={() => openOcClienteModal(null)} {...btnGray}>
+            {puedeCrear && <button onClick={() => openOcClienteModal(null)} {...btnGray}>
               <FaPlus size={10} /> Nueva OC Cliente
-            </button>
+            </button>}
           </div>
           <div className="card-body">
             {ocClientes.length === 0 ? (
@@ -439,7 +441,7 @@ const DetalleMembresia = () => {
                   style={{ background: '#f9fafb', border: '0.5px solid #d1d5db' }}>
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <small className="fw-semibold text-muted">OC Cliente #{i + 1}</small>
-                    <button onClick={() => openOcClienteModal(occ)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
+                    {puedeEditar && <button onClick={() => openOcClienteModal(occ)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
                   </div>
                   <Row className="g-2 mb-3">
                     <Col md={3}><div className="text-muted" style={{ fontSize: 11 }}>Cod. SAP cliente</div><div className="fw-semibold" style={{ fontFamily:'monospace' }}>{occ.codSapCliente ?? '—'}</div></Col>
@@ -451,9 +453,9 @@ const DetalleMembresia = () => {
                   <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 10 }}>
                     <div className="d-flex align-items-center justify-content-between mb-2">
                       <small className="fw-semibold text-uppercase" style={{ color: '#374151', fontSize: 10 }}>HES Cliente</small>
-                      <button onClick={() => openHesClienteModal(occ, null)} {...btnGray}>
+                      {puedeCrear && <button onClick={() => openHesClienteModal(occ, null)} {...btnGray}>
                         <FaPlus size={10} /> Agregar HES
-                      </button>
+                      </button>}
                     </div>
                     {occ.hesClientes?.length === 0 ? (
                       <p className="text-muted small">Sin HES registradas.</p>
@@ -470,17 +472,17 @@ const DetalleMembresia = () => {
                               <div><div className="text-muted" style={{ fontSize: 10 }}>PEN</div><span className="small">S/ {h.importePen ?? '—'}</span></div>
                             </div>
                             <div className="d-flex gap-1">
-                              <button onClick={() => openHesClienteModal(occ, h)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
-                              <button onClick={() => deleteHesCliente(h.idMembresiaHesCliente)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>
+                              {puedeEditar && <button onClick={() => openHesClienteModal(occ, h)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
+                              {puedeEliminar && <button onClick={() => deleteHesCliente(h.idMembresiaHesCliente)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>}
                             </div>
                           </div>
 
                           <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 8 }}>
                             <div className="d-flex align-items-center justify-content-between mb-1">
                               <small className="text-uppercase fw-semibold" style={{ color: '#1e40af', fontSize: 10 }}>Facturación</small>
-                              <button onClick={() => openFactModal(h, null)} {...btnBlue}>
+                              {puedeCrear && <button onClick={() => openFactModal(h, null)} {...btnBlue}>
                                 <FaPlus size={9} /> Nueva
-                              </button>
+                              </button>}
                             </div>
                             {h.facturas?.length === 0 ? (
                               <p className="text-muted" style={{ fontSize: 11 }}>Sin facturación.</p>
@@ -499,8 +501,8 @@ const DetalleMembresia = () => {
                                       <td>$ {f.montoFactUsd ?? '—'}</td>
                                       <td>
                                         <div className="d-flex gap-1">
-                                          <button onClick={() => openFactModal(h, f)} title="Editar" {...btn30Edit}><FaPen size={9} /></button>
-                                          <button onClick={() => deleteFact(f.idMembresiaFacturacion)} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>
+                                          {puedeEditar && <button onClick={() => openFactModal(h, f)} title="Editar" {...btn30Edit}><FaPen size={9} /></button>}
+                                          {puedeEliminar && <button onClick={() => deleteFact(f.idMembresiaFacturacion)} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>}
                                         </div>
                                       </td>
                                     </tr>
@@ -535,12 +537,12 @@ const DetalleMembresia = () => {
               {validacionCO === 'notfound' && (
                 <div className="d-flex align-items-center gap-2 mt-1">
                   <span className="text-danger small">✗ No existe en el catálogo</span>
-                  <button type="button" onClick={crearNuevaCO}
+                  {puedeCrear && <button type="button" onClick={crearNuevaCO}
                     style={{ display:'inline-flex', alignItems:'center', padding:'2px 8px', borderRadius:6, border:'1.5px solid #bfdbfe', background:'#eff6ff', color:'#185FA5', fontSize:11, fontWeight:600, cursor:'pointer' }}
                     onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                     onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                     + Crear
-                  </button>
+                  </button>}
                 </div>
               )}
             </Col>

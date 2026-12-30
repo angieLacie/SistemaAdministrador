@@ -6,8 +6,10 @@ import { useForm } from 'react-hook-form';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { vistaPerfilService, perfilesService } from '@/services/seguridad.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const GestionVistaPerfil = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const [perfiles, setPerfiles]                     = useState([]);
   const [empresas, setEmpresas]                     = useState([]);
   const [perfilSeleccionado, setPerfilSeleccionado] = useState('');
@@ -206,11 +208,13 @@ const handleEmpresaChange = async (empresa) => {
                     <button className="btn btn-outline-secondary btn-sm" onClick={() => setSearchVista('')}>✕</button>
                   )}
                 </div>
+                {puedeCrear && (
                 <Button variant="primary" size="sm" onClick={() => {
                   reset(); setVistasModal([]); setShowModal(true);
                 }}>
                   <FaPlus size={11} className="me-1" /> Asignar vista
                 </Button>
+                )}
               </div>
             </div>
 
@@ -255,6 +259,7 @@ const handleEmpresaChange = async (empresa) => {
                                 )}
                               </div>
                               <div className="d-flex gap-1">
+                                {puedeEditar && (
                                 <Button size="sm"
                                   variant={v.flagVistaDefault === '1' ? 'success' : 'outline-secondary'}
                                   title={v.flagVistaDefault === '1' ? 'Quitar default' : 'Marcar como default'}
@@ -262,11 +267,14 @@ const handleEmpresaChange = async (empresa) => {
                                   onClick={() => handleCambiarDefault(v.id)}>
                                   <FaStar size={10} />
                                 </Button>
+                                )}
+                                {puedeEliminar && (
                                 <Button size="sm" variant="outline-danger"
                                   style={{ padding: '2px 6px' }}
                                   onClick={() => handleDesasignar(v.id, v.descripcion)}>
                                   <FaTrash size={10} />
                                 </Button>
+                                )}
                               </div>
                             </div>
                             <p className="mb-0 text-muted" style={{ fontSize: 12 }}>

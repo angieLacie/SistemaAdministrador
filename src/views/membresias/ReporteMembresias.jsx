@@ -6,8 +6,10 @@ import * as XLSX from 'xlsx';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { membresiasService } from '@/services/membresia.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const ReporteMembresias = () => {
+  const { puedeReporte } = usePermisos();
   const [data, setData]       = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -237,12 +239,12 @@ const ReporteMembresias = () => {
                 </Col>
                 <Col className="d-flex justify-content-end gap-2">
                   <small className="text-muted d-flex align-items-center me-2">{filteredFilas.length} filas</small>
-                  <Button variant="outline-secondary" size="sm" onClick={exportCSV}>
+                  {puedeReporte && <Button variant="outline-secondary" size="sm" onClick={exportCSV}>
                     <FaFileCsv size={12} className="me-1"/> CSV
-                  </Button>
-                  <Button variant="outline-success" size="sm" onClick={exportExcel}>
+                  </Button>}
+                  {puedeReporte && <Button variant="outline-success" size="sm" onClick={exportExcel}>
                     <FaFileExport size={12} className="me-1"/> Excel
-                  </Button>
+                  </Button>}
                 </Col>
               </div>
 

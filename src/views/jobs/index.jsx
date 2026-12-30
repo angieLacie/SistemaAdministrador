@@ -17,6 +17,7 @@ import DataTable from '@/components/table/DataTable';
 import TablePagination from '@/components/table/TablePagination';
 import JobModal from './JobModal';
 import { jobsService } from '@/services/jobs.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
@@ -42,6 +43,7 @@ const TipoBadge = ({ tipo }) => {
 };
 
 const GestionJobs = () => {
+  const { puedeCrear, puedeEditar, puedeReporte } = usePermisos();
   const [data, setData]                 = useState([]);
   const [loading, setLoading]           = useState(true);
   const [globalFilter, setGlobalFilter] = useState('');
@@ -189,6 +191,7 @@ const GestionJobs = () => {
               className="form-check-input"
               type="checkbox"
               checked={row.original.estado === 'A'}
+              disabled={!puedeEditar}
               onChange={() => toggleEstado(row.original)}
               style={{ cursor: 'pointer' }}/>
           </div>
@@ -200,7 +203,7 @@ const GestionJobs = () => {
       id: 'acciones',
       header: 'Acciones',
       cell: ({ row }) => (
-        <button title="Editar" onClick={() => { setSelected(row.original); setShowModal(true); }}
+        puedeEditar && <button title="Editar" onClick={() => { setSelected(row.original); setShowModal(true); }}
           style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:'1.5px solid #bfdbfe', background:'#eff6ff', color:'#185FA5', cursor:'pointer', transition:'all 0.15s' }}
           onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; e.currentTarget.style.borderColor='#185FA5'; }}
           onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; e.currentTarget.style.borderColor='#bfdbfe'; }}>
@@ -358,18 +361,18 @@ const GestionJobs = () => {
                       <SearchableSelect value={filterEstado} onChange={setFilterEstado} options={[{value:'A',label:'Activo'},{value:'I',label:'Inactivo'}]} placeholder="Estado" />
                     </Col>
                     <Col xs="auto" className="ms-auto">
-                      <button onClick={() => { setSelected(null); setShowModal(true); }}
+                      {puedeCrear && <button onClick={() => { setSelected(null); setShowModal(true); }}
                         style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:7, border:'1.5px solid #185FA5', background:'#eff6ff', color:'#185FA5', fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.15s' }}
                         onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                         onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                         <FaPlus size={12} /> Nuevo Job
-                      </button>
+                      </button>}
                     </Col>
                   </Row>
                 </div>
               </div>
 
-              <DataTable table={table} emptyMessage="No se encontraron jobs" />
+              <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron jobs" />
 
               <TablePagination
                 totalItems={totalItems} start={start} end={end} itemsName="jobs" showInfo

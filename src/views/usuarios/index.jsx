@@ -17,6 +17,7 @@ import DataTable from '@/components/table/DataTable';
 import TablePagination from '@/components/table/TablePagination';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { usuariosService, perfilesService } from '@/services/seguridad.service';
+import { usePermisos } from '@/hooks/usePermisos';
 import UsuarioModal from './UsuarioModal';
 import ClaveModal from './ClaveModal';
 import CambiarPerfilModal from './CambiarPerfilModal';
@@ -34,6 +35,7 @@ const EstadoBadge = ({ estado }) => {
 };
 
 const GestionUsuarios = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar, puedeReporte } = usePermisos();
   const [data, setData]           = useState([]);
   const [perfiles, setPerfiles]   = useState([]);
   const [loading, setLoading]     = useState(true);
@@ -160,14 +162,14 @@ const handleCambiarPerfil = async (payload) => {
       cell: ({ row }) => (
         <div className="d-flex gap-1">
           {[
-            { icon:<FaPen size={13}/>,    title:'Editar',          color:'#185FA5', bg:'#eff6ff', bd:'#bfdbfe', onClick:() => { setSelected(row.original); setShowModal(true); } },
-            { icon:<FaKey size={13}/>,    title:'Cambiar clave',   color:'#d97706', bg:'#fffbeb', bd:'#fde68a', onClick:() => { setSelected(row.original); setShowClaveModal(true); } },
+            { icon:<FaPen size={13}/>,    title:'Editar', visible:puedeEditar,          color:'#185FA5', bg:'#eff6ff', bd:'#bfdbfe', onClick:() => { setSelected(row.original); setShowModal(true); } },
+            { icon:<FaKey size={13}/>,    title:'Cambiar clave', visible:puedeEditar,   color:'#d97706', bg:'#fffbeb', bd:'#fde68a', onClick:() => { setSelected(row.original); setShowClaveModal(true); } },
             row.original.estadoUsuario === 'A'
-              ? { icon:<FaLock size={13}/>,     title:'Bloquear', color:'#dc2626', bg:'#fef2f2', bd:'#fecaca', onClick:() => handleToggleEstado(row.original) }
-              : { icon:<FaLockOpen size={13}/>, title:'Activar',  color:'#16a34a', bg:'#f0fdf4', bd:'#bbf7d0', onClick:() => handleToggleEstado(row.original) },
-            { icon:<FaKey size={13}/>,    title:'Cambiar perfil',  color:'#0891b2', bg:'#ecfeff', bd:'#a5f3fc', onClick:() => { setSelected(row.original); setShowPerfilModal(true); } },
-            { icon:<FaTrash size={13}/>,  title:'Eliminar',        color:'#dc2626', bg:'#fef2f2', bd:'#fecaca', onClick:() => { setSelected(row.original); setShowDeleteModal(true); } },
-          ].map(({ icon, title, color, bg, bd, onClick }) => (
+              ? { icon:<FaLock size={13}/>,     title:'Bloquear', visible:puedeEditar, color:'#dc2626', bg:'#fef2f2', bd:'#fecaca', onClick:() => handleToggleEstado(row.original) }
+              : { icon:<FaLockOpen size={13}/>, title:'Activar', visible:puedeEditar,  color:'#16a34a', bg:'#f0fdf4', bd:'#bbf7d0', onClick:() => handleToggleEstado(row.original) },
+            { icon:<FaKey size={13}/>,    title:'Cambiar perfil', visible:puedeEditar,  color:'#0891b2', bg:'#ecfeff', bd:'#a5f3fc', onClick:() => { setSelected(row.original); setShowPerfilModal(true); } },
+            { icon:<FaTrash size={13}/>,  title:'Eliminar', visible:puedeEliminar,        color:'#dc2626', bg:'#fef2f2', bd:'#fecaca', onClick:() => { setSelected(row.original); setShowDeleteModal(true); } },
+          ].filter(a => a.visible).map(({ icon, title, color, bg, bd, onClick }) => (
             <button key={title} onClick={onClick} title={title}
               style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:`1.5px solid ${bd}`, background:bg, color, cursor:'pointer', transition:'all 0.15s' }}
               onMouseEnter={e => { e.currentTarget.style.background=color; e.currentTarget.style.color='white'; e.currentTarget.style.borderColor=color; }}
@@ -327,18 +329,20 @@ const kpis = {
                         options={[{value:'A',label:'Activo'},{value:'I',label:'Inactivo'},{value:'B',label:'Bloqueado'}]} placeholder="Estado" />
                     </Col>
                     <Col xs="auto" className="ms-auto">
+                      {puedeCrear && (
                       <button onClick={() => { setSelected(null); setShowModal(true); }}
                         style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:7, border:'1.5px solid #185FA5', background:'#eff6ff', color:'#185FA5', fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.15s' }}
                         onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                         onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                         <FaPlus size={12} /> Nuevo usuario
                       </button>
+                      )}
                     </Col>
                   </Row>
                 </div>
               </div>
 
-              <DataTable table={table} emptyMessage="No se encontraron usuarios" />
+              <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron usuarios" />
 
               <TablePagination
                 totalItems={totalItems} start={start} end={end} itemsName="usuarios" showInfo

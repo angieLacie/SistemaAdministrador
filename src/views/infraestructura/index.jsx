@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lineasCorporativasApi, personalApi } from '@/api/monitor.api';
+import { usePermisos } from '@/hooks/usePermisos';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   PieChart, Pie, Cell, ResponsiveContainer
@@ -76,7 +77,7 @@ const fmt = (v) => v == null ? '—' : Number(v).toLocaleString('es-PE', { minim
 const fmtN = (v) => v == null ? '—' : Number(v).toLocaleString('es-PE');
 
 // ── Edición inline de Con IGV ────────────────────────────────────────────────
-function InlineIgv({ row, onSaved }) {
+function InlineIgv({ row, onSaved, puedeEditar }) {
   const [editing, setEditing] = useState(false);
   const [val, setVal]         = useState('');
   const [saving, setSaving]   = useState(false);
@@ -97,7 +98,7 @@ function InlineIgv({ row, onSaved }) {
 
   const onKey = (e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(false); };
 
-  if (editing) return (
+  if (puedeEditar && editing) return (
     <div className="d-flex align-items-center gap-1" style={{ minWidth: 100 }}>
       <input
         autoFocus
@@ -114,6 +115,10 @@ function InlineIgv({ row, onSaved }) {
     </div>
   );
 
+  if (!puedeEditar) return (
+    <span className="text-end d-block" style={{ color: '#d97706' }}>{fmt(row.costoConIgv)}</span>
+  );
+
   return (
     <span
       className="text-end d-block"
@@ -127,6 +132,7 @@ function InlineIgv({ row, onSaved }) {
 }
 
 export default function LineasCorporativasDashboard() {
+  const { puedeCrear, puedeEditar } = usePermisos();
   const [vista, setVista] = useState('dashboard'); // dashboard | tabla | personal
   const [resumen, setResumen] = useState(null);
   const [filtros, setFiltros] = useState({ periodos: [], operadores: [], estados: [], empresas: [], estadosLaboral: [], puestos: [] });
@@ -242,7 +248,7 @@ export default function LineasCorporativasDashboard() {
 
   const columns = useMemo(() => [
     { id: 'acciones', header: '', size: 40, enableSorting: false,
-      cell: ({ row }) => (
+      cell: ({ row }) => puedeEditar && (
         <button className="btn btn-xs btn-outline-primary px-1 py-0" title="Editar"
           onClick={() => abrirEdicion(row.original)}>✎</button>
       )
@@ -282,7 +288,7 @@ export default function LineasCorporativasDashboard() {
     },
     { id: 'costoConIgv', header: 'Con IGV S/', size: 110,
       accessorFn: r => r.costoConIgv,
-      cell: ({ row }) => <InlineIgv row={row.original} onSaved={(id, val) =>
+      cell: ({ row }) => <InlineIgv row={row.original} puedeEditar={puedeEditar} onSaved={(id, val) =>
         setLineas(prev => prev.map(l => l.id === id ? { ...l, costoConIgv: val } : l))}
       />
     },
@@ -325,7 +331,7 @@ export default function LineasCorporativasDashboard() {
         return new Date(v).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
       }
     },
-  ], []);
+  ], [puedeEditar]);
 
   const table = useReactTable({
     data: lineas,
@@ -553,7 +559,7 @@ export default function LineasCorporativasDashboard() {
             </div>
             <div className="col-auto d-flex align-items-center gap-2">
               <span className="badge bg-secondary py-2">{lineas.length} líneas</span>
-              {periodo && (
+              {puedeCrear && periodo && (
                 <button className="btn btn-sm btn-outline-success" onClick={copiarPeriodo} disabled={copiando}>
                   {copiando ? '...' : `Copiar → ${(() => { const [y,m]=periodo.split('-').map(Number); const d=new Date(y,m,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; })()}`}
                 </button>

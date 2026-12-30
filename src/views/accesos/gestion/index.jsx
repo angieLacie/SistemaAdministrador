@@ -5,6 +5,7 @@ import { FaPlus, FaPen, FaToggleOn, FaToggleOff, FaChevronRight } from 'react-ic
 import { useForm } from 'react-hook-form';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
+import { usePermisos } from '@/hooks/usePermisos';
 import { sistemasService, modulosService, opcionesService, funcionesService } from '@/services/seguridad.service';
 
 const EstadoBadge = ({ estado }) => (
@@ -32,13 +33,13 @@ const ItemCard = ({ label, sublabel, estado, activo, onClick, onEdit, onToggle }
     </div>
     <div className="d-flex align-items-center gap-1" onClick={e => e.stopPropagation()}>
       <EstadoBadge estado={estado} />
-      <Button size="sm" variant="outline-secondary" style={{ padding: '1px 6px' }} onClick={onEdit}>
+      {onEdit && <Button size="sm" variant="outline-secondary" style={{ padding: '1px 6px' }} onClick={onEdit}>
         <FaPen size={10} />
-      </Button>
-      <Button size="sm" variant={estado === 'A' ? 'outline-danger' : 'outline-success'}
+      </Button>}
+      {onToggle && <Button size="sm" variant={estado === 'A' ? 'outline-danger' : 'outline-success'}
         style={{ padding: '1px 6px' }} onClick={onToggle}>
         {estado === 'A' ? <FaToggleOff size={10} /> : <FaToggleOn size={10} />}
-      </Button>
+      </Button>}
     </div>
   </div>
 );
@@ -88,13 +89,15 @@ const GenericModal = ({ show, onHide, onSave, title, fields, defaultValues, savi
 };
 
 // ── Columna genérica ──────────────────────────────────
-const Columna = ({ titulo, items, selectedId, onSelect, onAdd, onEdit, onToggle, loading, getId, getLabel, getSublabel, getEstado }) => (
+const Columna = ({ titulo, items, selectedId, onSelect, onAdd, onEdit, onToggle, loading, getId, getLabel, getSublabel, getEstado }) => {
+  const { puedeCrear, puedeEditar } = usePermisos();
+  return (
   <div className="h-100" style={{ minHeight: 400 }}>
     <div className="d-flex align-items-center justify-content-between mb-2">
       <span className="fw-semibold small text-uppercase" style={{ fontSize: 11, color: 'var(--color-text-secondary)' }}>{titulo}</span>
-      <Button size="sm" variant="outline-primary" style={{ padding: '2px 8px', fontSize: 11 }} onClick={onAdd}>
+      {puedeCrear && <Button size="sm" variant="outline-primary" style={{ padding: '2px 8px', fontSize: 11 }} onClick={onAdd}>
         <FaPlus size={9} className="me-1" /> Nuevo
-      </Button>
+      </Button>}
     </div>
     {loading ? (
       <div className="text-center py-3"><Spinner animation="border" size="sm" variant="primary" /></div>
@@ -107,12 +110,13 @@ const Columna = ({ titulo, items, selectedId, onSelect, onAdd, onEdit, onToggle,
         estado={getEstado(item)}
         activo={selectedId === getId(item)}
         onClick={() => onSelect(item)}
-        onEdit={() => onEdit(item)}
-        onToggle={() => onToggle(item)}
+        onEdit={puedeEditar ? () => onEdit(item) : undefined}
+        onToggle={puedeEditar ? () => onToggle(item) : undefined}
       />
     ))}
   </div>
-);
+  );
+};
 
 const GestionAccesos = () => {
   // Datos
@@ -226,6 +230,8 @@ const GestionAccesos = () => {
         setOpciones(await opcionesService.listar({ modulo: selModulo?.moduloId }));
       } else if (tipo === 'funcion') {
         const payload = { ...data, opcionId: selOpcion?.opcionId, moduloId: selOpcion?.moduloId };
+        // La API espera número o null; un campo vacío llega como ''
+        ['orden', 'io', 'mo', 'go', 'co', 'eo', 'ro', 'bo', 'po'].forEach(k => { if (payload[k] === '') payload[k] = null; });
         if (isEdit) await funcionesService.editar(item.opcionId, item.moduloId, item.funcionId, payload);
         else await funcionesService.crear(payload);
         setFunciones(await funcionesService.listar({ opcion: selOpcion?.opcionId, modulo: selOpcion?.moduloId }));
@@ -270,14 +276,14 @@ const GestionAccesos = () => {
       { name: 'descripcion', label: 'Descripción', required: true, md: 6, placeholder: 'Nombre de la función' },
       { name: 'orden',       label: 'Orden',       type: 'number', md: 3, placeholder: '1' },
       { name: 'estadoOpcion', label: 'Estado', type: 'select', md: 3, options: [{ value: 'A', label: 'Activo' }, { value: 'I', label: 'Inactivo' }] },
-      { name: 'iO', label: 'Insertar',  type: 'number', md: 2, placeholder: '0' },
-      { name: 'mO', label: 'Modificar', type: 'number', md: 2, placeholder: '0' },
-      { name: 'gO', label: 'Grabar',    type: 'number', md: 2, placeholder: '0' },
-      { name: 'cO', label: 'Consultar', type: 'number', md: 2, placeholder: '0' },
-      { name: 'eO', label: 'Eliminar',  type: 'number', md: 2, placeholder: '0' },
-      { name: 'rO', label: 'Reportes',  type: 'number', md: 2, placeholder: '0' },
-      { name: 'bO', label: 'Buscar',    type: 'number', md: 2, placeholder: '0' },
-      { name: 'pO', label: 'Imprimir',  type: 'number', md: 2, placeholder: '0' },
+      { name: 'io', label: 'Insertar',  type: 'number', md: 2, placeholder: '0' },
+      { name: 'mo', label: 'Modificar', type: 'number', md: 2, placeholder: '0' },
+      { name: 'go', label: 'Grabar',    type: 'number', md: 2, placeholder: '0' },
+      { name: 'co', label: 'Consultar', type: 'number', md: 2, placeholder: '0' },
+      { name: 'eo', label: 'Eliminar',  type: 'number', md: 2, placeholder: '0' },
+      { name: 'ro', label: 'Reportes',  type: 'number', md: 2, placeholder: '0' },
+      { name: 'bo', label: 'Buscar',    type: 'number', md: 2, placeholder: '0' },
+      { name: 'po', label: 'Imprimir',  type: 'number', md: 2, placeholder: '0' },
     ];
 
     return [];
@@ -289,7 +295,7 @@ const GestionAccesos = () => {
       if (tipo === 'sistema') return { estadoSistema: 'A' };
       if (tipo === 'modulo')  return { estadoModulo: 'A' };
       if (tipo === 'opcion')  return { estadoOpcion: 'A', orden: 1 };
-      if (tipo === 'funcion') return { estadoOpcion: 'A', orden: 1, iO: 0, mO: 0, gO: 0, cO: 0, eO: 0, rO: 0, bO: 0, pO: 0 };
+      if (tipo === 'funcion') return { estadoOpcion: 'A', orden: 1, io: 0, mo: 0, go: 0, co: 0, eo: 0, ro: 0, bo: 0, po: 0 };
     }
     return item;
   };

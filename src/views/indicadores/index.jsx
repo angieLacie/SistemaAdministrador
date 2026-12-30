@@ -16,6 +16,7 @@ import KpiCard   from '@/components/KpiCard';
 import DataTable  from '@/components/table/DataTable';
 import TablePagination from '@/components/table/TablePagination';
 import { indicadoresApi } from '@/api/monitor.api';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
@@ -222,6 +223,7 @@ function ModalEditar({ item, onClose, onSaved }) {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 const GestionIndicadores = () => {
+  const { puedeCrear, puedeEditar, puedeReporte } = usePermisos();
   const [data,         setData]         = useState([]);
   const [grupos,       setGrupos]       = useState([]);
   const [loading,      setLoading]      = useState(true);
@@ -300,8 +302,11 @@ const GestionIndicadores = () => {
       cell: ({ row }) => (
         <button
           onClick={() => toggleImplementado(row.original.idIndicador)}
-          title={row.original.flag_implementado === 1 ? 'Quitar del dashboard' : 'Agregar al dashboard'}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'flex', alignItems: 'center' }}
+          disabled={!puedeEditar}
+          title={!puedeEditar
+            ? (row.original.flag_implementado === 1 ? 'En dashboard' : 'Oculto')
+            : row.original.flag_implementado === 1 ? 'Quitar del dashboard' : 'Agregar al dashboard'}
+          style={{ background: 'none', border: 'none', cursor: puedeEditar ? 'pointer' : 'default', padding: 2, display: 'flex', alignItems: 'center' }}
         >
           {row.original.flag_implementado === 1
             ? <FaToggleOn  size={22} color="#16a34a" />
@@ -336,7 +341,7 @@ const GestionIndicadores = () => {
     columnHelper.display({
       id: 'acciones',
       header: 'Acciones',
-      cell: ({ row }) => (
+      cell: ({ row }) => puedeEditar && (
         <button title="Editar" onClick={() => setEditando(row.original)}
           style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:'1.5px solid #bfdbfe', background:'#eff6ff', color:'#185FA5', cursor:'pointer', transition:'all 0.15s' }}
           onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; e.currentTarget.style.borderColor='#185FA5'; }}
@@ -345,7 +350,7 @@ const GestionIndicadores = () => {
         </button>
       ),
     }),
-  ], [data]);
+  ], [data, puedeEditar]);
 
   // ── TanStack Table ──────────────────────────────────────────────────────────
   const table = useReactTable({
@@ -446,12 +451,14 @@ const GestionIndicadores = () => {
                   placeholder="Dashboard..." />
               </Col>
               <Col xs="auto" className="ms-auto">
+                {puedeCrear && (
                 <button onClick={() => setEditando({})}
                   style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:7, border:'1.5px solid #185FA5', background:'#eff6ff', color:'#185FA5', fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.15s' }}
                   onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                   onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                   <FaPlus size={12} /> Nuevo indicador
                 </button>
+                )}
               </Col>
             </Row>
           </div>
@@ -466,6 +473,7 @@ const GestionIndicadores = () => {
           <>
             <DataTable
               table={table}
+              showExport={puedeReporte}
               emptyMessage="No se encontraron indicadores."
               exportFileName={`indicadores_${new Date().toISOString().slice(0, 10)}`}
             />

@@ -24,6 +24,7 @@ import {
   proyectoControlMensualService,
 } from '@/services/proyectos.service';
 import ProyectoModal from './ProyectoModal';
+import { usePermisos } from '@/hooks/usePermisos';
 
 // ── Constantes ──────────────────────────────────────────────
 const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -499,6 +500,7 @@ const columnHelper = createColumnHelper();
 
 // ── Componente principal ────────────────────────────────────
 const GestionProyectos = () => {
+  const { puedeCrear, puedeEditar, puedeReporte } = usePermisos();
   const navigate = useNavigate();
   const now = new Date();
 
@@ -602,6 +604,8 @@ const GestionProyectos = () => {
         const p = row.original;
         return (
           <div className="d-flex gap-1">
+            {/* Sin control del mes, el modal lo crea: exige también puedeCrear */}
+            {puedeEditar && (p.controlId || puedeCrear) && (
             <button
               title="Actualizar mes"
               onClick={() => setModalControl({ show: true, item: p })}
@@ -611,6 +615,7 @@ const GestionProyectos = () => {
               onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; e.currentTarget.style.borderColor='#bfdbfe'; }}>
               <FaPen size={9}/>
             </button>
+            )}
             <button title="Ver detalle"
               onClick={() => navigate(`/proyectos/${p.codProy}`)}
               style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:28, height:28, borderRadius:7, border:'1.5px solid #d1d5db', background:'#f9fafb', color:'#6b7280', cursor:'pointer', transition:'all 0.15s' }}
@@ -618,6 +623,7 @@ const GestionProyectos = () => {
               onMouseLeave={e => { e.currentTarget.style.background='#f9fafb'; e.currentTarget.style.color='#6b7280'; e.currentTarget.style.borderColor='#d1d5db'; }}>
               <FaEye size={9}/>
             </button>
+            {puedeEditar && (
             <button title="Editar proyecto"
               onClick={() => setModalProyecto({ show: true, item: p })}
               style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:28, height:28, borderRadius:7, border:'1.5px solid #d1d5db', background:'#f9fafb', color:'#6b7280', cursor:'pointer', transition:'all 0.15s' }}
@@ -625,11 +631,12 @@ const GestionProyectos = () => {
               onMouseLeave={e => { e.currentTarget.style.background='#f9fafb'; e.currentTarget.style.color='#6b7280'; e.currentTarget.style.borderColor='#d1d5db'; }}>
               <FaPen size={9}/>
             </button>
+            )}
           </div>
         );
       },
     }),
-  ], [navigate, setModalControl, setModalProyecto]);
+  ], [navigate, setModalControl, setModalProyecto, puedeCrear, puedeEditar]);
 
   const table = useReactTable({
     data: proyectos,
@@ -757,6 +764,7 @@ const GestionProyectos = () => {
               <Col xs="auto">
                 <div style={{ display: 'flex', gap: 6 }}>
                   {/* Copiar del mes anterior */}
+                  {puedeCrear && (
                   <button onClick={() => setModalCopiar(true)}
                     title={`Copiar proyectos de ${MESES[mes === 1 ? 12 : mes - 1]} ${mes === 1 ? anio - 1 : anio}`}
                     style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 12px', borderRadius:7, border:'1.5px solid #d1d5db', background:'white', color:'#374151', fontSize:12, fontWeight:600, cursor:'pointer', whiteSpace:'nowrap' }}
@@ -764,7 +772,9 @@ const GestionProyectos = () => {
                     onMouseLeave={e => { e.currentTarget.style.borderColor='#d1d5db'; e.currentTarget.style.background='white'; }}>
                     <FaClone size={11}/> Copiar mes anterior
                   </button>
+                  )}
                   {/* Agregar al mes */}
+                  {puedeCrear && (
                   <button onClick={() => setModalAgregar(true)}
                     title="Agregar proyecto al mes actual"
                     style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 12px', borderRadius:7, border:'1.5px solid #d1d5db', background:'white', color:'#374151', fontSize:12, fontWeight:600, cursor:'pointer', whiteSpace:'nowrap' }}
@@ -772,13 +782,16 @@ const GestionProyectos = () => {
                     onMouseLeave={e => { e.currentTarget.style.borderColor='#d1d5db'; e.currentTarget.style.background='white'; }}>
                     <FaDownload size={11}/> Agregar proyecto
                   </button>
+                  )}
                   {/* Nuevo proyecto */}
+                  {puedeCrear && (
                   <button onClick={() => setModalProyecto({ show: true, item: null })}
                     style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:7, border:'1.5px solid #185FA5', background:'#eff6ff', color:'#185FA5', fontSize:13, fontWeight:600, cursor:'pointer', whiteSpace:'nowrap' }}
                     onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                     onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                     <FaPlus size={12}/> Nuevo proyecto
                   </button>
+                  )}
                 </div>
               </Col>
             </Row>
@@ -826,9 +839,9 @@ const GestionProyectos = () => {
             <>
               <DataTable
                 table={table}
-                showExport={true}
+                showExport={puedeReporte}
                 exportFileName={`proyectos-${MESES[mes]}-${anio}`}
-                emptyMessage="No hay proyectos en este mes. Usa 'Copiar mes anterior' o 'Agregar proyecto'."
+                emptyMessage={puedeCrear ? "No hay proyectos en este mes. Usa 'Copiar mes anterior' o 'Agregar proyecto'." : "No hay proyectos en este mes."}
                 className="mb-0"
               />
               <TablePagination

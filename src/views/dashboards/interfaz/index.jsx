@@ -16,6 +16,7 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import DataTable from '@/components/table/DataTable';
 import TablePagination from '@/components/table/TablePagination';
 import { interfazService } from '@/services/monitor.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 Chart.register(...registerables);
 
@@ -46,6 +47,7 @@ const KpiCard = ({ titulo, valor, color, bg, barColor, barBg, total, onClick }) 
 };
 
 const DashboardInterfaz = () => {
+  const { puedeReporte } = usePermisos();
   const [tab, setTab]         = useState('ventas');
   const [resumen, setResumen] = useState(null);
   const [detalle, setDetalle] = useState([]);
@@ -478,7 +480,7 @@ const DashboardInterfaz = () => {
                 <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>
               ) : (
                 <>
-                  <DataTable table={table} emptyMessage="No se encontraron registros" />
+                  <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron registros" />
                   <TablePagination
                     totalItems={totalItems} start={start} end={end} itemsName="registros" showInfo
                     previousPage={table.previousPage} canPreviousPage={table.getCanPreviousPage()}

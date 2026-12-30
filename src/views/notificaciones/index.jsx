@@ -19,6 +19,7 @@ import TablePagination from '@/components/table/TablePagination';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 
 import { notificacionesService } from '@/services/notificaciones.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
@@ -294,6 +295,7 @@ function DetailModal({ show, onHide, onSave, detalle, saving }) {
 
 // ── Detail inner table ─────────────────────────────────────────────────────────
 function DetalleTabla({ processId, onAdd }) {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const [detalles, setDetalles] = useState([]);
   const [loadingDet, setLoadingDet] = useState(true);
 
@@ -356,9 +358,11 @@ function DetalleTabla({ processId, onAdd }) {
         <span className="fw-semibold" style={{ fontSize: 13, color: '#374151' }}>
           Destinatarios ({detalles.length})
         </span>
+        {puedeCrear && (
         <Button size="sm" variant="outline-primary" onClick={() => { setSelectedDet(null); setShowDetModal(true); }}>
           <FaPlus size={11} className="me-1" /> Agregar destinatario
         </Button>
+        )}
       </div>
 
       {detalles.length === 0 ? (
@@ -390,14 +394,18 @@ function DetalleTabla({ processId, onAdd }) {
                   <td><StatusBadge status={d.status} /></td>
                   <td>
                     <div className="d-flex gap-1">
+                      {puedeEditar && (
                       <Button size="sm" variant="outline-secondary" title="Editar"
                         onClick={() => { setSelectedDet(d); setShowDetModal(true); }}>
                         <FaPen size={11} />
                       </Button>
+                      )}
+                      {puedeEliminar && (
                       <Button size="sm" variant="outline-danger" title="Eliminar"
                         onClick={() => { setSelectedDet(d); setShowDelDet(true); }}>
                         <FaTrash size={11} />
                       </Button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -431,6 +439,7 @@ function DetalleTabla({ processId, onAdd }) {
 
 // ── Main component ─────────────────────────────────────────────────────────────
 const GestionNotificaciones = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar, puedeReporte } = usePermisos();
   const [data, setData]     = useState([]);
   const [resumen, setResumen] = useState({ total: 0, activos: 0, inactivos: 0, totalDestinatarios: 0 });
   const [loading, setLoading] = useState(true);
@@ -537,14 +546,18 @@ const GestionNotificaciones = () => {
       header: 'Acciones',
       cell: ({ row }) => (
         <div className="d-flex gap-1">
+          {puedeEditar && (
           <Button size="sm" variant="outline-secondary" title="Editar"
             onClick={() => { setSelected(row.original); setShowProcModal(true); }}>
             <FaPen size={12} />
           </Button>
+          )}
+          {puedeEliminar && (
           <Button size="sm" variant="outline-danger" title="Desactivar"
             onClick={() => { setSelected(row.original); setShowDeleteModal(true); }}>
             <FaTrash size={12} />
           </Button>
+          )}
         </div>
       ),
     }),
@@ -723,9 +736,11 @@ const GestionNotificaciones = () => {
                 <Button variant="outline-primary" size="sm" onClick={cargar}>
                   <i className="ri-refresh-line me-1"></i> Actualizar
                 </Button>
+                {puedeCrear && (
                 <Button variant="primary" size="sm" onClick={() => { setSelected(null); setShowProcModal(true); }}>
                   <FaPlus size={12} className="me-1" /> Nuevo proceso
                 </Button>
+                )}
               </Col>
             </Row>
 
@@ -779,6 +794,7 @@ const GestionNotificaciones = () => {
           <div className="card-body p-0">
             <DataTable
               table={table}
+              showExport={puedeReporte}
               emptyMessage="No se encontraron procesos de notificación"
               renderSubComponent={({ row }) => (
                 <DetalleTabla processId={row.original.process} />

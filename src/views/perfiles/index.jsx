@@ -18,6 +18,7 @@ import DataTable from '@/components/table/DataTable';
 import TablePagination from '@/components/table/TablePagination';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { perfilesService } from '@/services/seguridad.service';
+import { usePermisos } from '@/hooks/usePermisos';
 import PerfilModal from './PerfilModal';
 
 const columnHelper = createColumnHelper();
@@ -29,6 +30,7 @@ const EstadoBadge = ({ estado }) => (
 );
 
 const GestionPerfiles = () => {
+  const { puedeCrear, puedeEditar, puedeReporte } = usePermisos();
   const [data, setData]           = useState([]);
   const [loading, setLoading]     = useState(true);
   const [globalFilter, setGlobalFilter] = useState('');
@@ -129,13 +131,15 @@ const GestionPerfiles = () => {
       header: 'Acciones',
       cell: ({ row }) => (
         <div className="d-flex gap-1">
+          {puedeEditar && (
           <button title="Editar" onClick={() => { setSelected(row.original); setShowModal(true); }}
             style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:'1.5px solid #bfdbfe', background:'#eff6ff', color:'#185FA5', cursor:'pointer', transition:'all 0.15s' }}
             onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; e.currentTarget.style.borderColor='#185FA5'; }}
             onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; e.currentTarget.style.borderColor='#bfdbfe'; }}>
             <FaPen size={13} />
           </button>
-          {row.original.estadoPerfil === 'A'
+          )}
+          {puedeEditar && (row.original.estadoPerfil === 'A'
             ? <button title="Desactivar" onClick={() => { setSelected(row.original); setShowDeleteModal(true); }}
                 style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:'1.5px solid #fecaca', background:'#fef2f2', color:'#dc2626', cursor:'pointer', transition:'all 0.15s' }}
                 onMouseEnter={e => { e.currentTarget.style.background='#dc2626'; e.currentTarget.style.color='white'; e.currentTarget.style.borderColor='#dc2626'; }}
@@ -148,7 +152,7 @@ const GestionPerfiles = () => {
                 onMouseLeave={e => { e.currentTarget.style.background='#f0fdf4'; e.currentTarget.style.color='#16a34a'; e.currentTarget.style.borderColor='#bbf7d0'; }}>
                 <FaToggleOn size={13} />
               </button>
-          }
+          )}
         </div>
       ),
     }),
@@ -247,18 +251,20 @@ const GestionPerfiles = () => {
                         options={[{value:'A',label:'Activo'},{value:'I',label:'Inactivo'}]} placeholder="Estado" />
                     </Col>
                     <Col xs="auto" className="ms-auto">
+                      {puedeCrear && (
                       <button onClick={() => { setSelected(null); setShowModal(true); }}
                         style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:7, border:'1.5px solid #185FA5', background:'#eff6ff', color:'#185FA5', fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.15s' }}
                         onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                         onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                         <FaPlus size={12} /> Nuevo perfil
                       </button>
+                      )}
                     </Col>
                   </Row>
                 </div>
               </div>
 
-              <DataTable table={table} emptyMessage="No se encontraron perfiles" />
+              <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron perfiles" />
 
               <TablePagination
                 totalItems={totalItems} start={start} end={end} itemsName="perfiles" showInfo

@@ -19,6 +19,7 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import DataTable from '@/components/table/DataTable';
 import TablePagination from '@/components/table/TablePagination';
 import { tamanoBaseDatosService } from '@/services/monitor.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
@@ -89,6 +90,7 @@ const CustomTooltipBar = ({ active, payload }) => {
 };
 
 const DashboardTamanoBD = () => {
+  const { puedeReporte } = usePermisos();
   const [registros, setRegistros] = useState([]);
   const [historial, setHistorial] = useState([]);
   const [loading, setLoading]     = useState(true);
@@ -462,7 +464,7 @@ const DashboardTamanoBD = () => {
                 </Col>
               </div>
 
-              <DataTable table={table} emptyMessage="No se encontraron registros" />
+              <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron registros" />
               <TablePagination
                 totalItems={totalItems} start={start} end={end} itemsName="registros" showInfo
                 previousPage={table.previousPage} canPreviousPage={table.getCanPreviousPage()}

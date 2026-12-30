@@ -6,6 +6,7 @@ import { FaArrowLeft, FaPlus, FaPen, FaTrash, FaChevronDown, FaChevronRight } fr
 import { useForm } from 'react-hook-form';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
+import { usePermisos } from '@/hooks/usePermisos';
 import {
   licenciasTiendaService,
   licenciaTiendaOCProvService,
@@ -75,6 +76,7 @@ const btnGreenSm = {
 
 // ── OC Proveedor Card ────────────────────────────────
 const OCProvCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const [expanded, setExpanded] = useState(false);
   return (
     <div className="card border-0 shadow-sm mb-3">
@@ -87,8 +89,8 @@ const OCProvCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) 
           <Badge bg="light" text="dark" style={{ fontSize: 10, border: '1px solid #bfdbfe' }}>{oc.oscsc ?? 'Sin OS'}</Badge>
         </div>
         <div className="d-flex gap-1" onClick={e => e.stopPropagation()}>
-          <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
-          <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>
+          {puedeEditar && <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
+          {puedeEliminar && <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>}
         </div>
       </div>
       {expanded && (
@@ -105,9 +107,9 @@ const OCProvCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) 
           </Row>
           <div className="d-flex align-items-center justify-content-between mb-2">
             <p className="text-muted fw-semibold mb-0" style={{ fontSize: 11, textTransform: 'uppercase' }}>HES ({oc.hes?.length ?? 0})</p>
-            <button onClick={() => onAddHES(oc.id)} {...btnBlueSm}>
+            {puedeCrear && <button onClick={() => onAddHES(oc.id)} {...btnBlueSm}>
               <FaPlus size={9} /> HES
-            </button>
+            </button>}
           </div>
           {oc.hes?.length > 0 && (
             <table className="table table-sm" style={{ fontSize: 12 }}>
@@ -119,8 +121,8 @@ const OCProvCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) 
                     <td>{h.pctHES ? `${h.pctHES}%` : '—'}</td>
                     <td>
                       <div className="d-flex gap-1">
-                        <button onClick={() => onEditHES(h, oc.id, 'prov')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>
-                        <button onClick={() => onDeleteHES(h.id, 'prov')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>
+                        {puedeEditar && <button onClick={() => onEditHES(h, oc.id, 'prov')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>}
+                        {puedeEliminar && <button onClick={() => onDeleteHES(h.id, 'prov')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>}
                       </div>
                     </td>
                   </tr>
@@ -136,6 +138,7 @@ const OCProvCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) 
 
 // ── OC Cliente Card ──────────────────────────────────
 const OCCliCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const [expanded, setExpanded] = useState(false);
   return (
     <div className="card border-0 shadow-sm mb-3">
@@ -149,8 +152,8 @@ const OCCliCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) =
           {oc.seRefactura && <Badge bg="success" style={{ fontSize: 9 }}>Refacturable</Badge>}
         </div>
         <div className="d-flex gap-1" onClick={e => e.stopPropagation()}>
-          <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>
-          <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>
+          {puedeEditar && <button onClick={() => onEdit(oc)} title="Editar" {...btn30Edit}><FaPen size={10} /></button>}
+          {puedeEliminar && <button onClick={() => onDelete(oc.id)} title="Eliminar" {...btn30Del}><FaTrash size={10} /></button>}
         </div>
       </div>
       {expanded && (
@@ -164,9 +167,9 @@ const OCCliCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) =
           </Row>
           <div className="d-flex align-items-center justify-content-between mb-2">
             <p className="text-muted fw-semibold mb-0" style={{ fontSize: 11, textTransform: 'uppercase' }}>HES ({oc.hes?.length ?? 0})</p>
-            <button onClick={() => onAddHES(oc.id)} {...btnGreenSm}>
+            {puedeCrear && <button onClick={() => onAddHES(oc.id)} {...btnGreenSm}>
               <FaPlus size={9} /> HES
-            </button>
+            </button>}
           </div>
           {oc.hes?.length > 0 && (
             <table className="table table-sm" style={{ fontSize: 12 }}>
@@ -180,8 +183,8 @@ const OCCliCard = ({ oc, onEdit, onDelete, onAddHES, onEditHES, onDeleteHES }) =
                     <td>{h.montoFactUSD ? `$ ${Number(h.montoFactUSD).toLocaleString()}` : '—'}</td>
                     <td>
                       <div className="d-flex gap-1">
-                        <button onClick={() => onEditHES(h, oc.id, 'cli')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>
-                        <button onClick={() => onDeleteHES(h.id, 'cli')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>
+                        {puedeEditar && <button onClick={() => onEditHES(h, oc.id, 'cli')} title="Editar" {...btn30Edit}><FaPen size={9} /></button>}
+                        {puedeEliminar && <button onClick={() => onDeleteHES(h.id, 'cli')} title="Eliminar" {...btn30Del}><FaTrash size={9} /></button>}
                       </div>
                     </td>
                   </tr>
@@ -349,6 +352,7 @@ const HESModal = ({ show, onHide, onSave, hes, tipo, saving }) => {
 
 // ── Componente principal ──────────────────────────────
 const DetalleLicenciaTienda = () => {
+  const { puedeCrear } = usePermisos();
   const { id }     = useParams();
   const navigate   = useNavigate();
   const [detalle, setDetalle]   = useState(null);
@@ -551,9 +555,9 @@ const DetalleLicenciaTienda = () => {
 
           <Tab eventKey="ocprov" title={`OC Proveedor (${ocProveedores?.length ?? 0})`}>
             <div className="d-flex justify-content-end mb-3">
-              <button onClick={() => setModalOCProv({ show: true, item: null })} {...btnBlueSm}>
+              {puedeCrear && <button onClick={() => setModalOCProv({ show: true, item: null })} {...btnBlueSm}>
                 <FaPlus size={11} /> Nueva OC Proveedor
-              </button>
+              </button>}
             </div>
             {ocProveedores?.length === 0 ? (
               <p className="text-muted text-center py-4">Sin OC de proveedor registradas.</p>
@@ -570,9 +574,9 @@ const DetalleLicenciaTienda = () => {
 
           <Tab eventKey="occli" title={`OC Cliente (${ocClientes?.length ?? 0})`}>
             <div className="d-flex justify-content-end mb-3">
-              <button onClick={() => setModalOCCli({ show: true, item: null })} {...btnGreenSm}>
+              {puedeCrear && <button onClick={() => setModalOCCli({ show: true, item: null })} {...btnGreenSm}>
                 <FaPlus size={11} /> Nueva OC Cliente
-              </button>
+              </button>}
             </div>
             {ocClientes?.length === 0 ? (
               <p className="text-muted text-center py-4">Sin OC de cliente registradas.</p>

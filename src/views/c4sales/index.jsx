@@ -16,6 +16,7 @@ import DataTable from '@/components/table/DataTable';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { c4SalesService } from '@/services/c4sales.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
@@ -27,6 +28,7 @@ const EstadoBadge = ({ estado }) => {
 };
 
 const GestionC4Sales = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar } = usePermisos();
   const [data, setData]           = useState([]);
   const [resumen, setResumen]     = useState({ total: 0, personalActivo: 0, licenciaActiva: 0, inactivos: 0 });
   const [loading, setLoading]     = useState(true);
@@ -168,18 +170,18 @@ const GestionC4Sales = () => {
             onClick={() => openHistorial(row.original)}>
             <FaClockRotateLeft size={12} />
           </Button>
-          <Button size="sm" variant="outline-success" title="Cambiar personal"
+          {puedeEditar && <Button size="sm" variant="outline-success" title="Cambiar personal"
             onClick={() => openCambioModal(row.original)}>
             <span style={{ fontSize: 12 }}>👤</span>
-          </Button>
-          <Button size="sm" variant="outline-secondary" title="Editar"
+          </Button>}
+          {puedeEditar && <Button size="sm" variant="outline-secondary" title="Editar"
             onClick={() => openModal(row.original)}>
             <FaPen size={12} />
-          </Button>
-          <Button size="sm" variant="outline-danger" title="Eliminar"
+          </Button>}
+          {puedeEliminar && <Button size="sm" variant="outline-danger" title="Eliminar"
             onClick={() => { setSelected(row.original); setShowDeleteModal(true); }}>
             <FaTrash size={12} />
-          </Button>
+          </Button>}
         </div>
       ),
     }),
@@ -307,9 +309,9 @@ const GestionC4Sales = () => {
                   <SearchableSelect value={filterEstadoL} onChange={setFilterEstadoL} options={['Activo','Inactivo']} placeholder="Estado licencia" />
                 </Col>
                 <Col className="d-flex justify-content-end">
-                  <Button variant="primary" size="sm" onClick={() => openModal(null)}>
+                  {puedeCrear && <Button variant="primary" size="sm" onClick={() => openModal(null)}>
                     <FaPlus size={11} className="me-1" /> Nuevo registro
-                  </Button>
+                  </Button>}
                 </Col>
               </div>
 

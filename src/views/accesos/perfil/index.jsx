@@ -7,20 +7,6 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { accesosPerfilService, perfilesService, sistemasService } from '@/services/seguridad.service';
 import { usePermisos } from '@/hooks/usePermisos';
 
-const GestionUsuarios = () => {
-  const { puedeInsertar, puedeEliminar } = usePermisos();
-
-  return (
-    <>
-      {puedeInsertar && (
-        <Button onClick={() => setShowModal(true)}>
-          Nuevo usuario
-        </Button>
-      )}
-    </>
-  );
-};
-
 const PERMISOS = [
   { key: 'i', label: 'I', title: 'Insertar' },
   { key: 'm', label: 'M', title: 'Modificar' },
@@ -32,12 +18,13 @@ const PERMISOS = [
   { key: 'p', label: 'P', title: 'Imprimir' },
 ];
 
-const PermisoBtn = ({ activo, disponible, titulo, onClick }) => {
+const PermisoBtn = ({ activo, disponible, titulo, onClick, disabled }) => {
   if (!disponible) return null;
   return (
     <button
       title={titulo}
       onClick={onClick}
+      disabled={disabled}
       className={`btn btn-sm ${activo ? 'btn-success' : 'btn-outline-secondary'}`}
       style={{ width: 28, height: 28, padding: 0, fontSize: 10, fontWeight: 'bold' }}>
       {activo ? <FaCheck size={10} /> : titulo[0]}
@@ -49,6 +36,13 @@ const FuncionRow = ({ funcion, perfilId, onUpdate }) => {
 const [saving, setSaving] = useState(false);
 const [asignado, setAsignado] = useState(funcion.asignado);
 const [acceso, setAcceso] = useState(funcion.acceso);
+const { puedeEditar } = usePermisos();
+
+// Reflejar lo que devuelve la API al releer el árbol
+useEffect(() => {
+  setAsignado(funcion.asignado);
+  setAcceso(funcion.acceso);
+}, [funcion.asignado, funcion.acceso]);
 
 const toggleAsignado = async () => {
   try {
@@ -69,6 +63,8 @@ const toggleAsignado = async () => {
         e: funcion.eo, r: funcion.ro, b: funcion.bo, p: funcion.po,
       });
       setAsignado(true);   // ← actualizar local
+      // Releer: si el acceso ya existía inactivo, la API conserva sus permisos anteriores
+      await onUpdate();
       toast.success('Acceso asignado');
     }
   } catch (err) { toast.error(err.message); }
@@ -76,7 +72,7 @@ const toggleAsignado = async () => {
 };
 
   const togglePermiso = async (permisoKey) => {
-    if (!asignado) return;
+    if (!asignado || !acceso) return;
     try {
       setSaving(true);
       const payload = {
@@ -91,7 +87,7 @@ const toggleAsignado = async () => {
         [permisoKey]: acceso?.[permisoKey] ? 0 : 1,
       };
       await accesosPerfilService.actualizarPermisos(payload);
-      onUpdate();
+      await onUpdate();
     } catch (err) { toast.error(err.message); }
     finally { setSaving(false); }
   };
@@ -112,7 +108,7 @@ const toggleAsignado = async () => {
         <div className="d-flex align-items-center gap-2">
           <div className="form-check form-switch mb-0">
             <input className="form-check-input" type="checkbox"
-              checked={asignado} onChange={toggleAsignado} disabled={saving}
+              checked={asignado} onChange={toggleAsignado} disabled={saving || !puedeEditar}
               style={{ cursor: 'pointer' }}/>
           </div>
           <span className={asignado ? 'fw-semibold' : 'text-muted'}>{funcion.descripcion}</span>
@@ -131,6 +127,7 @@ const toggleAsignado = async () => {
                   disponible={!!funcion[`${p.key}o`]}
                   titulo={p.title}
                   onClick={() => togglePermiso(p.key)}
+                  disabled={saving || !acceso || !puedeEditar}
                 />
               ) : null
             ))}
@@ -140,6 +137,7 @@ const toggleAsignado = async () => {
                 disponible={true}
                 titulo={op.nombre}
                 onClick={() => togglePermiso(op.key)}
+                disabled={saving || !acceso || !puedeEditar}
               />
             ))}
           </div>
@@ -305,6 +303,7 @@ const [searchPerfil, setSearchPerfil] = useState('');
 const [filterSistema, setFilterSistema] = useState('');
 const [sistemas, setSistemas] = useState([]);
 const [showCopiar, setShowCopiar] = useState(false);
+const { puedeEditar } = usePermisos();
 
   
 useEffect(() => {
@@ -318,10 +317,11 @@ Promise.all([
 }, []);
 
 
-  const cargarAccesos = async (perfilId) => {
+  // silencioso: relee sin spinner para no cerrar los módulos desplegados
+  const cargarAccesos = async (perfilId, silencioso = false) => {
     if (!perfilId) { setArbol([]); return; }
     try {
-      setLoading(true);
+      if (!silencioso) setLoading(true);
       const data = await accesosPerfilService.getByPerfil(perfilId);
       setArbol(data);
     } catch (err) {
@@ -404,9 +404,9 @@ Promise.all([
                 <Badge bg="light" text="dark" style={{ border: '1px solid #bfdbfe', color: '#6b7280', fontSize: 10 }}>
                 ID: {perfilActual.perfilId}
                 </Badge>
-                <Button size="sm" variant="outline-primary" className="ms-2" onClick={() => setShowCopiar(true)}>
+                {puedeEditar && <Button size="sm" variant="outline-primary" className="ms-2" onClick={() => setShowCopiar(true)}>
                   <FaCopy className="me-1" /> Copiar permisos de otro perfil
-                </Button>
+                </Button>}
               </div>
             </Col>
           )}
@@ -453,7 +453,7 @@ Promise.all([
               {sistema.modulos?.map(m => (
                 <ModuloSection key={m.moduloId} modulo={m}
                   perfilId={parseInt(perfilSeleccionado)}
-                  onUpdate={() => cargarAccesos(perfilSeleccionado)} />
+                  onUpdate={() => cargarAccesos(perfilSeleccionado, true)} />
               ))}
             </div>
           ))

@@ -21,10 +21,12 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import SearchableSelect from '@/components/SearchableSelect';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { membresiasService } from '@/services/membresia.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
 const GestionMembresias = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar, puedeReporte } = usePermisos();
   const navigate = useNavigate();
 
   const [data, setData]                   = useState([]);
@@ -131,9 +133,9 @@ const GestionMembresias = () => {
         <div className="d-flex gap-1">
           {[
             { icon: <FaEye size={13}/>, title: 'Ver detalle', color: '#0891b2', bg: '#ecfeff', bd: '#a5f3fc', onClick: () => navigate(`/membresias/${row.original.idMembresia}`) },
-            { icon: <FaPen size={13}/>, title: 'Editar', color: '#185FA5', bg: '#eff6ff', bd: '#bfdbfe', onClick: () => { setSelectedMem(row.original); setShowModal(true); } },
-            { icon: <FaTrash size={13}/>, title: 'Eliminar', color: '#dc2626', bg: '#fef2f2', bd: '#fecaca', onClick: () => { setSelectedMem(row.original); setShowDeleteModal(true); } },
-          ].map(({ icon, title, color, bg, bd, onClick }) => (
+            puedeEditar && { icon: <FaPen size={13}/>, title: 'Editar', color: '#185FA5', bg: '#eff6ff', bd: '#bfdbfe', onClick: () => { setSelectedMem(row.original); setShowModal(true); } },
+            puedeEliminar && { icon: <FaTrash size={13}/>, title: 'Eliminar', color: '#dc2626', bg: '#fef2f2', bd: '#fecaca', onClick: () => { setSelectedMem(row.original); setShowDeleteModal(true); } },
+          ].filter(Boolean).map(({ icon, title, color, bg, bd, onClick }) => (
             <button key={title} onClick={onClick} title={title}
               style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:`1.5px solid ${bd}`, background:bg, color, cursor:'pointer', transition:'all 0.15s' }}
               onMouseEnter={e => { e.currentTarget.style.background=color; e.currentTarget.style.color='white'; e.currentTarget.style.borderColor=color; }}
@@ -228,18 +230,18 @@ const GestionMembresias = () => {
                       <SearchableSelect value={filterPeriodo} onChange={setFilterPeriodo} options={periodos} placeholder="Periodo" />
                     </Col>
                     <Col xs="auto" className="ms-auto">
-                      <button onClick={() => { setSelectedMem(null); setShowModal(true); }}
+                      {puedeCrear && <button onClick={() => { setSelectedMem(null); setShowModal(true); }}
                         style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:7, border:'1.5px solid #185FA5', background:'#eff6ff', color:'#185FA5', fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.15s' }}
                         onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                         onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                         <FaPlus size={12} /> Nueva membresía
-                      </button>
+                      </button>}
                     </Col>
                   </Row>
                 </div>
               </div>
 
-              <DataTable table={table} emptyMessage="No se encontraron membresías" />
+              <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron membresías" />
 
                 <TablePagination
                   totalItems={totalItems} start={start} end={end} itemsName="membresías" showInfo

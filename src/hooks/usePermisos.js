@@ -8,6 +8,9 @@ export const usePermisos = (rutaOverride = null) => {
   const permisos = getPermisos(ruta);
 
   return {
+    // Combinadas: sin "Grabar" no se puede guardar, así que tampoco crear ni editar
+    puedeCrear:     permisos?.i === 1 && permisos?.g === 1,
+    puedeEditar:    permisos?.m === 1 && permisos?.g === 1,
     puedeInsertar:  permisos?.i === 1,
     puedeModificar: permisos?.m === 1,
     puedeGrabar:    permisos?.g === 1,

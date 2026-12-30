@@ -16,6 +16,7 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import DataTable from '@/components/table/DataTable';
 import TablePagination from '@/components/table/TablePagination';
 import { precioCeroService } from '@/services/monitor.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
@@ -50,6 +51,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 
 const DashboardPrecioCero = () => {
+  const { puedeReporte } = usePermisos();
   const [resumen, setResumen]     = useState(null);
   const [detalle, setDetalle]     = useState([]);
   const [loading, setLoading]     = useState(true);
@@ -434,7 +436,7 @@ const DashboardPrecioCero = () => {
                 <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>
               ) : (
                 <>
-                  <DataTable table={table} emptyMessage="No se encontraron registros" />
+                  <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron registros" />
                   <TablePagination
                     totalItems={totalItems} start={start} end={end} itemsName="registros" showInfo
                     previousPage={table.previousPage} canPreviousPage={table.getCanPreviousPage()}

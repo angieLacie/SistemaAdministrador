@@ -24,6 +24,7 @@ import { oficinasService, empresasService, ordenesCompraService } from '@/servic
 import { createLicencia, createCambioUsuario } from '@/models/licencia.model';
 import LicenciaModal from './LicenciaModal';
 import CambioUsuarioModal from './CambioUsuarioModal';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const columnHelper = createColumnHelper();
 
@@ -66,6 +67,7 @@ const EmpresaBadge = ({ empresa }) => {
 };
 
 const GestionLicencias = () => {
+  const { puedeCrear, puedeEditar, puedeEliminar, puedeReporte } = usePermisos();
   const navigate = useNavigate();
   const [data, setData]         = useState([]);
   const [empresas, setEmpresas] = useState([]);
@@ -206,10 +208,10 @@ const GestionLicencias = () => {
     <div className="d-flex gap-1">
       {[
         { icon: <FaEye size={13}/>,     title:'Ver detalle',     color:'#0891b2', bg:'#ecfeff', bd:'#a5f3fc', onClick:() => navigate(`/licencias/${row.original.idOficina}`) },
-        { icon: <FaUserPen size={13}/>, title:'Cambiar usuario', color:'#d97706', bg:'#fffbeb', bd:'#fde68a', onClick:() => { setSelectedLic(row.original); setShowCambioModal(true); } },
-        { icon: <FaPen size={13}/>,     title:'Editar',          color:'#185FA5', bg:'#eff6ff', bd:'#bfdbfe', onClick:() => { setSelectedLic(row.original); setShowLicModal(true); } },
-        { icon: <FaTrash size={13}/>,   title:'Eliminar',        color:'#dc2626', bg:'#fef2f2', bd:'#fecaca', onClick:() => { setSelectedLic(row.original); setShowDeleteModal(true); } },
-      ].map(({ icon, title, color, bg, bd, onClick }) => (
+        puedeEditar && { icon: <FaUserPen size={13}/>, title:'Cambiar usuario', color:'#d97706', bg:'#fffbeb', bd:'#fde68a', onClick:() => { setSelectedLic(row.original); setShowCambioModal(true); } },
+        puedeEditar && { icon: <FaPen size={13}/>,     title:'Editar',          color:'#185FA5', bg:'#eff6ff', bd:'#bfdbfe', onClick:() => { setSelectedLic(row.original); setShowLicModal(true); } },
+        puedeEliminar && { icon: <FaTrash size={13}/>,   title:'Eliminar',        color:'#dc2626', bg:'#fef2f2', bd:'#fecaca', onClick:() => { setSelectedLic(row.original); setShowDeleteModal(true); } },
+      ].filter(Boolean).map(({ icon, title, color, bg, bd, onClick }) => (
         <button key={title} onClick={onClick} title={title}
           style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:`1.5px solid ${bd}`, background:bg, color, cursor:'pointer', transition:'all 0.15s' }}
           onMouseEnter={e => { e.currentTarget.style.background=color; e.currentTarget.style.color='white'; e.currentTarget.style.borderColor=color; }}
@@ -406,18 +408,18 @@ const GestionLicencias = () => {
                     </Col>
                     {/* Acciones */}
                     <Col xs="auto" className="ms-auto">
-                      <button onClick={() => { setSelectedLic(null); setShowLicModal(true); }}
+                      {puedeCrear && <button onClick={() => { setSelectedLic(null); setShowLicModal(true); }}
                         style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:7, border:'1.5px solid #185FA5', background:'#eff6ff', color:'#185FA5', fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.15s' }}
                         onMouseEnter={e => { e.currentTarget.style.background='#185FA5'; e.currentTarget.style.color='white'; }}
                         onMouseLeave={e => { e.currentTarget.style.background='#eff6ff'; e.currentTarget.style.color='#185FA5'; }}>
                         <FaPlus size={12} /> Nueva licencia
-                      </button>
+                      </button>}
                     </Col>
                   </Row>
                 </div>
               </div>
 
-              <DataTable table={table} emptyMessage="No se encontraron licencias" />
+              <DataTable table={table} showExport={puedeReporte} emptyMessage="No se encontraron licencias" />
 
               <TablePagination
                 totalItems={totalItems} start={start} end={end} itemsName="licencias" showInfo

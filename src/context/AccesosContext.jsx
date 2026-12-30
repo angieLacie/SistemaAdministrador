@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '@/services/auth.service';
-import { accesosPerfilService } from '@/services/seguridad.service';
+import { accesosPerfilService, funcionesService } from '@/services/seguridad.service';
+import { agregarDefiniciones, resolverPermisos } from '@/helpers/permisos';
 
 const SISTEMA_ID = import.meta.env.VITE_SISTEMA_ID || "ADM000";
 
@@ -29,6 +30,17 @@ const rutas_validas = [
 
 const AccesosContext = createContext(null);
 
+const obtenerAccesos = async (perfilId) => {
+  const [data, funciones] = await Promise.all([
+    accesosPerfilService.misAccesos(perfilId, SISTEMA_ID),
+    funcionesService.listar().catch(err => {
+      console.error('Error cargando definición de acciones:', err);
+      return null;
+    }),
+  ]);
+  return agregarDefiniciones(Array.isArray(data) ? data : [], funciones);
+};
+
 export const AccesosProvider = ({ children }) => {
   const [accesos, setAccesos]         = useState([]);
   const [loading, setLoading]         = useState(true);
@@ -39,8 +51,7 @@ export const AccesosProvider = ({ children }) => {
       try {
         const usuario = authService.getUsuario();
         if (!usuario?.perfilId) { setLoading(false); return; }
-        const data = await accesosPerfilService.misAccesos(usuario.perfilId, SISTEMA_ID);
-        const lista = Array.isArray(data) ? data : [];
+        const lista = await obtenerAccesos(usuario.perfilId);
         setAccesos(lista);
         const primera = lista.find(a => a.ruta && rutas_validas.includes(a.ruta))?.ruta ?? '/dashboards/principal';
         setRutaInicial(primera);
@@ -62,7 +73,7 @@ export const AccesosProvider = ({ children }) => {
     try {
       const usuario = authService.getUsuario();
       if (!usuario?.perfilId) return '/dashboards/principal';
-      const data = await accesosPerfilService.misAccesos(usuario.perfilId, SISTEMA_ID);
+      const data = await obtenerAccesos(usuario.perfilId);
       setAccesos(data);
       const primera = data.find(a => a.ruta && rutas_validas.includes(a.ruta))?.ruta;
       setRutaInicial(primera ?? '/dashboards/principal');
@@ -87,7 +98,7 @@ export const AccesosProvider = ({ children }) => {
     });
   };
 
-  const getPermisos = (ruta) => accesos.find(a => a.ruta === ruta) ?? null;
+  const getPermisos = (ruta) => resolverPermisos(accesos, ruta);
 
   return (
     <AccesosContext.Provider value={{

@@ -5,8 +5,10 @@ import { FaPlus, FaTrash, FaStore } from 'react-icons/fa6';
 
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { perfilTiendaService, perfilesService } from '@/services/seguridad.service';
+import { usePermisos } from '@/hooks/usePermisos';
 
 const GestionPerfilTienda = () => {
+  const { puedeCrear, puedeEliminar } = usePermisos();
   const [perfiles, setPerfiles]           = useState([]);
   const [perfilSeleccionado, setPerfilSeleccionado] = useState('');
   const [tiendas, setTiendas]             = useState([]);
@@ -220,9 +222,11 @@ const GestionPerfilTienda = () => {
                     <button className="btn btn-outline-secondary btn-sm" onClick={() => setSearchTienda('')}>✕</button>
                   )}
                 </div>
+                {puedeCrear && (
                 <Button variant="primary" size="sm" onClick={openModal}>
                   <FaPlus size={11} className="me-1" /> Asignar tiendas
                 </Button>
+                )}
               </div>
             </div>
            {perfilSeleccionado && usuarios.length > 0 && (
@@ -271,11 +275,13 @@ const GestionPerfilTienda = () => {
                             </span>
                             <Badge bg="success" className="ms-2" style={{ fontSize: 9 }}>Activa</Badge>
                           </div>
+                          {puedeEliminar && (
                           <Button size="sm" variant="outline-danger"
                             onClick={() => handleDesasignar(t.id, t.tienda)}
                             style={{ padding: '2px 6px' }}>
                             <FaTrash size={10} />
                           </Button>
+                          )}
                         </div>
                         <p className="mb-1 text-muted" style={{ fontSize: 12 }}>
                           {t.descripcion ?? '—'}
